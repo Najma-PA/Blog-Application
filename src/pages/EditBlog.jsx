@@ -8,6 +8,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase/firebase";
 import { useNavigate, useParams } from "react-router-dom";
+import Toast from "../components/common/Toast";
 
 function EditBlog() {
   const { id } = useParams();
@@ -17,6 +18,8 @@ function EditBlog() {
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [toast,setToast]=useState({message:"",type:"success",});
+
 
   // Fetch existing blog
   useEffect(() => {
@@ -31,12 +34,12 @@ function EditBlog() {
           setTitle(blogData.title);
           setContent(blogData.content);
         } else {
-          alert("Blog not found!");
-          navigate("/blogs");
+          setToast({message:"Blog not found!",type:"error"});
+          setTimeout(()=>navigate("/blogs"),1500);
         }
       } catch (error) {
         console.error("Error fetching blog:", error);
-        alert("Failed to load blog.");
+        setToast({messag:"Failed to load blog.",type:"error",});
       } finally {
         setLoading(false);
       }
@@ -59,12 +62,12 @@ function EditBlog() {
         updatedAt: serverTimestamp(),
       });
 
-      alert("Blog updated successfully!");
-      navigate("/blogs");
+      setToast({message:"Blog updated successfully!",type:"success"});
+      setTimeout(()=>navigate("/blogs"),1500);
 
     } catch (error) {
       console.error("Error updating blog:", error);
-      alert("Failed to update blog.");
+      setToast({message:"Failed to update blog.",type:"error"});
     } finally {
       setSaving(false);
     }
@@ -76,6 +79,11 @@ function EditBlog() {
         <main className="form-container">
           <p>Loading blog...</p>
         </main>
+          <Toast
+          message={toast.message}
+          type={toast.type}
+        />
+
       </div>
     );
   }
@@ -135,6 +143,11 @@ function EditBlog() {
 
         </div>
       </main>
+            <Toast
+        message={toast.message}
+        type={toast.type}
+      />
+
     </div>
   );
 }
